@@ -4,6 +4,7 @@ import { loadTuningOverrides } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
 import { registerAnimations } from '@/core/animations';
 import { createBackground } from '@/core/background';
+import { playMusic } from '@/core/music';
 import { createGameTextures } from '@/core/textures';
 import { PLAYER_SPEC } from '@/content/player';
 import { save } from '@/systems/SaveManager';
@@ -83,6 +84,7 @@ export class TitleScene extends Phaser.Scene {
   create(): void {
     const theme = resolveTheme('meadow');
     createBackground(this, theme, GAME.WIDTH);
+    playMusic('menu');
 
     const centerX = GAME.WIDTH / 2;
 
@@ -130,7 +132,7 @@ export class TitleScene extends Phaser.Scene {
       .text(
         centerX,
         444,
-        'A / D or ← →   move        SPACE   jump        ESC   pause        ~   tuning',
+        'A / D or ← →   move     SPACE   jump     ESC   pause     M   mute     − / +   music',
         {
           fontFamily: GAME.MONO,
           fontSize: '13px',

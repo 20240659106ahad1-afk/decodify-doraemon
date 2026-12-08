@@ -57,9 +57,30 @@ time; use `↑`/`↓` or click the arrows to switch worlds.
 - **Checkpoints:** activated checkpoints become the respawn point after a fall or hit.
 - **Worldbuilding:** NPCs reveal lore across the connected ten-stage Moonlit Highlands.
 - **Night theme:** lower-light sky, hills, clouds, and accent colors.
-- **Soundtrack and effects:** procedural Web Audio music loops during gameplay; jumps, pickups, stomps, springs, damage, and level results have sound feedback.
+- **Soundtrack and effects:** adaptive procedural Web Audio music (see below); jumps, pickups, stomps, springs, damage, and level results have sound feedback.
 - **Judge shortcut:** press `U` on Level Select to unlock every registered level.
 - **Mute:** press `M` during play to toggle synthesized sound. The choice is remembered locally.
+
+### Dynamic update: adaptive music, combos and weather
+
+- **Adaptive soundtrack (`src/core/music.ts`):** eight procedurally synthesised
+  tracks — one for the menus and one per biome (meadow, cave, dusk, night,
+  crystal, lava, frost), each with its own key, scale, tempo, lead instrument
+  and drum groove. Tracks crossfade when you change level.
+- **Music reacts to play:** pad, bass, lead, hats, drums and harmony layers fade
+  in and out with an `intensity` value. It rises when enemies are near, while a
+  combo is running, on your last life and as you approach the goal; the tempo
+  nudges up with it.
+- **Pause muffling:** the music drops behind a low-pass filter while paused.
+- **Music volume:** `-` / `=` during play or the − / + controls on the pause
+  menu. Saved locally, separate from the `M` mute toggle.
+- **Combo multiplier:** chain coins (1 point) and stomps (2 points) within 2.2 s.
+  Every 4 points raises the multiplier, up to ×5, applied as bonus score. A HUD
+  meter shows the chain and drains as the window runs out; getting hurt resets it.
+- **Floating score popups** on every pickup and stomp.
+- **Living backgrounds:** per-biome weather (pollen, cave dust, dusk embers,
+  fireflies, crystal sparkles, rising lava embers, snowfall), twinkling stars,
+  drifting clouds and a pulsing sun/moon. Disabled under reduced-motion.
 
 ### Asset and AI notes
 

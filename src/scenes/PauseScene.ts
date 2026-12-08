@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { Button } from '@/ui/Button';
 import { input } from '@/systems/InputManager';
+import { changeMusicVolume, getMusicVolume, setMusicDucked } from '@/core/music';
 
 /** Pause overlay. Runs above the frozen game scene. */
 export class PauseScene extends Phaser.Scene {
@@ -40,8 +41,42 @@ export class PauseScene extends Phaser.Scene {
     new Button(this, GAME.WIDTH / 2, 292, 'Restart level', { onClick: () => this.restart() });
     new Button(this, GAME.WIDTH / 2, 352, 'Quit to level select', { onClick: () => this.quit() });
 
+    setMusicDucked(true);
+    this.events.once('shutdown', () => setMusicDucked(false));
+
+    const volumeLabel = this.add
+      .text(GAME.WIDTH / 2, 414, '', { fontFamily: GAME.FONT, fontSize: '18px', color: '#ffe9a8' })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.overlay);
+    const showVolume = (): void => {
+      volumeLabel.setText(`Music volume  ${Math.round(getMusicVolume() * 100)}%`);
+    };
+    const nudge = (delta: number): void => {
+      changeMusicVolume(delta);
+      showVolume();
+    };
+    showVolume();
+    for (const [dx, symbol, delta] of [[-150, '−', -0.1], [150, '+', 0.1]] as const) {
+      this.add
+        .text(GAME.WIDTH / 2 + dx, 414, symbol, {
+          fontFamily: GAME.FONT,
+          fontSize: '26px',
+          color: '#ffffff',
+          backgroundColor: '#1b2a44',
+          padding: { x: 12, y: 0 },
+        })
+        .setOrigin(0.5)
+        .setDepth(DEPTH.overlay)
+        .setInteractive({ useHandCursor: true })
+        .on('pointerdown', () => nudge(delta));
+    }
+    this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
+      if (event.key === '-' || event.key === '_') nudge(-0.1);
+      if (event.key === '=' || event.key === '+') nudge(0.1);
+    });
+
     this.add
-      .text(GAME.WIDTH / 2, 424, 'ESC / P  resume      R  restart      Q  quit', {
+      .text(GAME.WIDTH / 2, 470, 'ESC / P  resume      R  restart      Q  quit      − / +  music', {
         fontFamily: GAME.MONO,
         fontSize: '13px',
         color: '#c9d6e8',

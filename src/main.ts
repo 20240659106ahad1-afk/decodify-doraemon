@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import '@/content';
 
 import { GAME } from '@/config/game';
+import { unlockAudio } from '@/core/sfx';
 import { TUNING } from '@/config/physics';
 import { BootScene, PreloadScene, TitleScene } from '@/scenes/BootScene';
 import { GameScene } from '@/scenes/GameScene';
@@ -43,6 +44,7 @@ const config: Phaser.Types.Core.GameConfig = {
   ],
 };
 
+unlockAudio();
 const game = new Phaser.Game(config);
 
 declare global {

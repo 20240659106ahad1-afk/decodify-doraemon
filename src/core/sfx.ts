@@ -1,16 +1,31 @@
-export type SfxName = 'jump' | 'coin' | 'gem' | 'stomp' | 'spring' | 'hurt' | 'complete' | 'gameover';
+export type SfxName = 'jump' | 'coin' | 'gem' | 'stomp' | 'spring' | 'hurt' | 'complete' | 'gameover' | 'combo';
 
 const MUTE_KEY = 'decodify.muted.v1';
-const MUSIC_STEP_MS = 250;
-const MUSIC_NOTES = [
-  523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 523.25, 659.25, 783.99, 1046.5,
-  698.46, 880, 783.99, 659.25,
-];
-const MUSIC_BASS = [130.81, 146.83, 130.81, 146.83];
 
 let audioContext: AudioContext | undefined;
-let musicGain: GainNode | undefined;
-let musicTimer: number | undefined;
+const muteListeners = new Set<(muted: boolean) => void>();
+
+/** Notified whenever mute is toggled (the music engine listens). */
+export function onMuteChange(listener: (muted: boolean) => void): () => void {
+  muteListeners.add(listener);
+  return () => muteListeners.delete(listener);
+}
+
+/**
+ * Browsers keep audio suspended until the first user gesture. Call once at
+ * startup; the first key, click or tap resumes the shared context.
+ */
+export function unlockAudio(): void {
+  if (typeof window === 'undefined') return;
+  const resume = (): void => {
+    const context = getAudioContext();
+    if (context) resumeAudioContext(context);
+    if (context?.state === 'running') {
+      ['keydown', 'pointerdown', 'touchstart'].forEach((e) => window.removeEventListener(e, resume));
+    }
+  };
+  ['keydown', 'pointerdown', 'touchstart'].forEach((e) => window.addEventListener(e, resume));
+}
 
 export function isMuted(): boolean {
   try {
@@ -26,7 +41,7 @@ export function setMuted(muted: boolean): void {
   } catch {
     // Audio preference is optional when storage is unavailable.
   }
-  updateMusicVolume();
+  muteListeners.forEach((listener) => listener(muted));
 }
 
 export function toggleMute(): boolean {
@@ -51,6 +66,7 @@ export function playSfx(name: SfxName): void {
     hurt: [[180, 0, 0.1], [120, 0.09, 0.14]],
     complete: [[523, 0, 0.12], [659, 0.12, 0.12], [784, 0.24, 0.18]],
     gameover: [[220, 0, 0.15], [165, 0.14, 0.15], [110, 0.28, 0.22]],
+    combo: [[784, 0, 0.05], [988, 0.05, 0.05], [1175, 0.1, 0.1]],
   };
 
   tones[name].forEach(([frequency, delay, duration]) => {
@@ -67,48 +83,7 @@ export function playSfx(name: SfxName): void {
   });
 }
 
-export function startMusic(): void {
-  if (typeof window === 'undefined' || musicTimer !== undefined) return;
-
-  const context = getAudioContext();
-  if (!context) return;
-  resumeAudioContext(context);
-
-  const gain = context.createGain();
-  gain.gain.setValueAtTime(isMuted() ? 0 : 0.035, context.currentTime);
-  gain.connect(context.destination);
-  musicGain = gain;
-
-  let step = 0;
-  const playStep = (): void => {
-    if (musicGain !== gain) return;
-
-    if (context.state === 'running') {
-      if (!isMuted()) {
-        playMusicNote(context, gain, MUSIC_NOTES[step % MUSIC_NOTES.length], 0.19, 0.65);
-        if (step % 4 === 0) {
-          playMusicNote(context, gain, MUSIC_BASS[(step / 4) % MUSIC_BASS.length], 0.42, 0.28);
-        }
-      }
-      step = (step + 1) % MUSIC_NOTES.length;
-    }
-
-    musicTimer = window.setTimeout(playStep, MUSIC_STEP_MS);
-  };
-
-  musicTimer = window.setTimeout(playStep, 80);
-}
-
-export function stopMusic(): void {
-  if (musicTimer !== undefined) {
-    window.clearTimeout(musicTimer);
-    musicTimer = undefined;
-  }
-  musicGain?.disconnect();
-  musicGain = undefined;
-}
-
-function getAudioContext(): AudioContext | undefined {
+export function getAudioContext(): AudioContext | undefined {
   if (audioContext && audioContext.state !== 'closed') return audioContext;
 
   const AudioContextClass =
@@ -128,28 +103,3 @@ function resumeAudioContext(context: AudioContext): void {
   }
 }
 
-function updateMusicVolume(): void {
-  if (!musicGain || !audioContext || audioContext.state === 'closed') return;
-  musicGain.gain.setTargetAtTime(isMuted() ? 0 : 0.035, audioContext.currentTime, 0.02);
-}
-
-function playMusicNote(
-  context: AudioContext,
-  output: GainNode,
-  frequency: number,
-  duration: number,
-  volume: number,
-): void {
-  const now = context.currentTime;
-  const oscillator = context.createOscillator();
-  const envelope = context.createGain();
-  oscillator.type = 'sine';
-  oscillator.frequency.setValueAtTime(frequency, now);
-  envelope.gain.setValueAtTime(0.0001, now);
-  envelope.gain.linearRampToValueAtTime(volume, now + 0.018);
-  envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-  oscillator.connect(envelope);
-  envelope.connect(output);
-  oscillator.start(now);
-  oscillator.stop(now + duration);
-}

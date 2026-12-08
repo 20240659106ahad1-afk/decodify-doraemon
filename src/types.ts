@@ -79,6 +79,7 @@ export interface GameEvents {
   'level:complete': { levelId: string; coins: number; score: number; lives: number };
   'game:over': { levelId: string; coins: number; score: number };
   toast: { text: string };
+  'combo:changed': { count: number; multiplier: number; windowMs: number };
   'tuning:changed': { key: string; value: number };
 }
 

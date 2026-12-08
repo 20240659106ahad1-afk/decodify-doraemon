@@ -21,6 +21,8 @@ export class HudScene extends Phaser.Scene {
   private timerText!: Phaser.GameObjects.Text;
   private livesText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
+  private comboText!: Phaser.GameObjects.Text;
+  private comboBar!: Phaser.GameObjects.Rectangle;
   private touch?: TouchControls;
   private unsubscribers: Array<() => void> = [];
   private levelId = '';
@@ -108,6 +110,23 @@ export class HudScene extends Phaser.Scene {
       .setDepth(DEPTH.hud)
       .setAlpha(0);
 
+    this.comboText = this.add
+      .text(GAME.WIDTH / 2, 74, '', {
+        fontFamily: GAME.FONT,
+        fontSize: '20px',
+        fontStyle: 'bold',
+        color: '#ffd166',
+        stroke: '#0b1220',
+        strokeThickness: 5,
+      })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.hud)
+      .setAlpha(0);
+    this.comboBar = this.add
+      .rectangle(GAME.WIDTH / 2, 92, 120, 4, 0xffd166)
+      .setDepth(DEPTH.hud)
+      .setAlpha(0);
+
     this.refreshStats();
 
     this.unsubscribers.push(
@@ -120,6 +139,7 @@ export class HudScene extends Phaser.Scene {
       }),
       bus.on('lives:changed', () => this.refreshStats()),
       bus.on('toast', ({ text }) => this.showToast(text)),
+      bus.on('combo:changed', (combo) => this.showCombo(combo.count, combo.multiplier, combo.windowMs)),
     );
 
     if (level?.hint) {
@@ -147,6 +167,22 @@ export class HudScene extends Phaser.Scene {
     const filled = '♥'.repeat(gameState.lives);
     const empty = '♡'.repeat(Math.max(0, 3 - gameState.lives));
     this.livesText.setText(filled + empty);
+  }
+
+  private showCombo(count: number, multiplier: number, windowMs: number): void {
+    this.tweens.killTweensOf([this.comboText, this.comboBar]);
+    if (count < 2) {
+      this.tweens.add({ targets: [this.comboText, this.comboBar], alpha: 0, duration: 200 });
+      return;
+    }
+    this.comboText
+      .setText(multiplier > 1 ? `Combo ${count}  ×${multiplier}` : `Combo ${count}`)
+      .setAlpha(1)
+      .setScale(1.25);
+    this.tweens.add({ targets: this.comboText, scale: 1, duration: 160, ease: 'Back.easeOut' });
+    // The bar drains over the combo window: keep collecting before it empties.
+    this.comboBar.setAlpha(1).setScale(1, 1);
+    this.tweens.add({ targets: this.comboBar, scaleX: 0, duration: windowMs, ease: 'Linear' });
   }
 
   private showToast(text: string): void {

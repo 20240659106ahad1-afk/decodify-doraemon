@@ -24,7 +24,14 @@ import { LevelManager } from '@/systems/LevelManager';
 import { save } from '@/systems/SaveManager';
 import { TuningPanel } from '@/ui/TuningPanel';
 import type { LevelDef, RunResult } from '@/types';
-import { isMuted, playSfx, startMusic, stopMusic, toggleMute } from '@/core/sfx';
+import { isMuted, playSfx, toggleMute } from '@/core/sfx';
+import { changeMusicVolume, playMusic, setMusicIntensity, trackBaseIntensity } from '@/core/music';
+
+/** Chain coins and stomps within this window to build a score multiplier. */
+const COMBO_WINDOW_MS = 2200;
+/** Combo points needed per multiplier step (coin = 1, stomp = 2). */
+const COMBO_STEP = 4;
+const COMBO_MAX = 5;
 
 export interface WorldGroups {
   coins: Phaser.Physics.Arcade.Group;
@@ -64,6 +71,9 @@ export class GameScene extends Phaser.Scene {
   private sceneGeneration = 0;
   /** Last-seen platform positions, so we can compute their per-frame motion. */
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
+  private comboCount = 0;
+  private comboMultiplier = 1;
+  private comboExpiresAt = 0;
 
   constructor() {
     super(SCENES.GAME);
@@ -83,6 +93,9 @@ export class GameScene extends Phaser.Scene {
     this.dying = false;
     this.checkpointSpawn = data.checkpoint;
     this.platformPrev.clear();
+    this.comboCount = 0;
+    this.comboMultiplier = 1;
+    this.comboExpiresAt = 0;
     gameState.startLevel(def.id);
     input.clearTransient();
 
@@ -140,19 +153,15 @@ export class GameScene extends Phaser.Scene {
     this.time.delayedCall(500, () => this.maybeOfferAdaptiveHint());
     this.bindKeys();
     this.sound.mute = isMuted();
-    const startMusicOnUserInput = (): void => {
-      startMusic();
-      window.removeEventListener('keydown', startMusicOnUserInput);
-      window.removeEventListener('pointerdown', startMusicOnUserInput);
-    };
-    window.addEventListener('keydown', startMusicOnUserInput, { once: true });
-    window.addEventListener('pointerdown', startMusicOnUserInput, { once: true });
+
+    // Each biome has its own track; intensity follows what's happening on screen.
+    playMusic(def.theme ?? 'meadow');
+    this.updateMusicIntensity();
+    this.time.addEvent({ delay: 300, loop: true, callback: () => this.updateMusicIntensity() });
+    bus.emit('combo:changed', { count: 0, multiplier: 1, windowMs: COMBO_WINDOW_MS });
 
     this.events.once('shutdown', () => {
       this.sceneGeneration += 1;
-      window.removeEventListener('keydown', startMusicOnUserInput);
-      window.removeEventListener('pointerdown', startMusicOnUserInput);
-      stopMusic();
       this.scene.stop(SCENES.HUD);
       this.tuning?.destroy();
       this.tuning = undefined;
@@ -166,6 +175,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.world.gravity.y = TUNING.gravity;
 
     if (!this.finished) gameState.tickRun(delta);
+    if (this.comboCount > 0 && time > this.comboExpiresAt) this.resetCombo();
     if (this.finished || this.dying) return;
 
     this.player.update(time, delta);
@@ -250,6 +260,15 @@ export class GameScene extends Phaser.Scene {
       this.sound.mute = muted;
       bus.emit('toast', { text: muted ? 'Sound muted' : 'Sound on' });
     });
+    this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
+      if (event.key === '-' || event.key === '_') this.nudgeVolume(-0.1);
+      if (event.key === '=' || event.key === '+') this.nudgeVolume(0.1);
+    });
+  }
+
+  private nudgeVolume(delta: number): void {
+    const volume = changeMusicVolume(delta);
+    bus.emit('toast', { text: `Music volume ${Math.round(volume * 100)}%` });
   }
 
   /* ------------------------------------------------------- interaction */
@@ -263,6 +282,7 @@ export class GameScene extends Phaser.Scene {
     } else {
       playSfx('coin');
     }
+    this.registerCombo(1, 10 + coin.bonusScore, coin.x, coin.y);
     this.burst(coin.x, coin.y, 0xffd166, 6);
   }
 
@@ -339,6 +359,7 @@ export class GameScene extends Phaser.Scene {
       player.bounce();
       gameState.addScore(enemy.points);
       playSfx('stomp');
+      this.registerCombo(2, enemy.points, enemy.x, enemy.y);
       this.burst(enemy.x, enemy.y, 0x9a6cff, 8);
       this.cameras.main.shake(70, 0.0035);
       return;
@@ -346,6 +367,7 @@ export class GameScene extends Phaser.Scene {
 
     if (!player.hurt(enemy.x, this.time.now)) return;
     playSfx('hurt');
+    this.resetCombo();
     this.burst(player.x, player.y, 0xff6b6b, 5);
     const alive = gameState.loseLife();
     if (alive) this.maybeOfferAdaptiveHint();
@@ -369,6 +391,7 @@ export class GameScene extends Phaser.Scene {
     this.dying = true;
 
     this.player.kill();
+    this.resetCombo();
     const alive = gameState.loseLife();
     playSfx(alive ? 'hurt' : 'gameover');
     this.cameras.main.shake(140, 0.009);
@@ -418,6 +441,7 @@ export class GameScene extends Phaser.Scene {
   private finishRun(outcome: RunResult['outcome']): void {
     if (this.finished && outcome === 'gameover') return;
     this.finished = true;
+    setMusicIntensity(0.05);
 
     const result: RunResult = {
       outcome,
@@ -479,7 +503,81 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /* ------------------------------------------------------ combo + music */
+
+  private registerCombo(points: number, base: number, x: number, y: number): void {
+    const now = this.time.now;
+    this.comboCount = now < this.comboExpiresAt ? this.comboCount + points : points;
+    this.comboExpiresAt = now + COMBO_WINDOW_MS;
+
+    const multiplier = Math.min(COMBO_MAX, 1 + Math.floor(this.comboCount / COMBO_STEP));
+    const bonus = base * (multiplier - 1);
+    if (bonus > 0) gameState.addScore(bonus);
+
+    if (multiplier > this.comboMultiplier) {
+      playSfx('combo');
+      this.cameras.main.flash(90, 255, 230, 140, false);
+    }
+    this.comboMultiplier = multiplier;
+
+    this.popup(
+      x,
+      y - 16,
+      multiplier > 1 ? `+${base + bonus}  ×${multiplier}` : `+${base}`,
+      multiplier > 1 ? '#ffd166' : '#ffffff',
+    );
+    bus.emit('combo:changed', { count: this.comboCount, multiplier, windowMs: COMBO_WINDOW_MS });
+  }
+
+  private resetCombo(): void {
+    if (this.comboCount === 0) return;
+    this.comboCount = 0;
+    this.comboMultiplier = 1;
+    this.comboExpiresAt = 0;
+    bus.emit('combo:changed', { count: 0, multiplier: 1, windowMs: COMBO_WINDOW_MS });
+  }
+
+  /** Music gets busier near enemies, during combos, on the last life and near the goal. */
+  private updateMusicIntensity(): void {
+    if (!this.player || this.finished) return;
+    let value = trackBaseIntensity(this.levelDef.theme ?? 'meadow');
+
+    let nearby = 0;
+    for (const child of this.groups.enemies.getChildren()) {
+      const enemy = child as Enemy;
+      if (!enemy.alive) continue;
+      if (Phaser.Math.Distance.Between(enemy.x, enemy.y, this.player.x, this.player.y) < 300) nearby++;
+    }
+    value += Math.min(0.4, nearby * 0.2);
+    value += (this.comboMultiplier - 1) * 0.08;
+    if (gameState.lives <= 1) value += 0.15;
+    if (this.level.widthPx > 0) value += (this.player.x / this.level.widthPx) * 0.15;
+    setMusicIntensity(value);
+  }
+
   /* ------------------------------------------------------------ effects */
+
+  private popup(x: number, y: number, text: string, color: string): void {
+    const label = this.add
+      .text(x, y, text, {
+        fontFamily: GAME.FONT,
+        fontSize: '15px',
+        fontStyle: 'bold',
+        color,
+        stroke: '#0b1220',
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.effects + 1);
+    this.tweens.add({
+      targets: label,
+      y: y - 38,
+      alpha: 0,
+      duration: 750,
+      ease: 'Cubic.easeOut',
+      onComplete: () => label.destroy(),
+    });
+  }
 
   private burst(x: number, y: number, tint: number, quantity: number): void {
     const emitter = this.add.particles(x, y, TEX.particle, {
