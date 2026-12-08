@@ -16,8 +16,12 @@ import { seededRandom } from '@/utils/math';
 export const TEX = {
   hero: 'hero',
   walker: 'walker',
+  doraemon: 'doraemon',
+  gian: 'gian',
+  background: 'doraemon-background',
   npc: 'npc',
   coin: 'coin',
+  gem: 'gem',
   key: 'key',
   gate: 'gate',
   checkpoint: 'checkpoint',
@@ -25,6 +29,7 @@ export const TEX = {
   goal: 'goal',
   spring: 'spring',
   spike: 'spike',
+  fire: 'fire',
   platform: 'platform',
   particle: 'particle',
   tileGrass: 'tile-grass',
@@ -153,6 +158,40 @@ function drawSpike(ctx: Ctx): void {
   }
 }
 
+function drawFire(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  ctx.shadowColor = '#ff4b1f';
+  ctx.shadowBlur = 7;
+  ctx.fillStyle = '#e83b22';
+  ctx.beginPath();
+  ctx.moveTo(3, 29);
+  ctx.quadraticCurveTo(8, 20, 7, 13);
+  ctx.quadraticCurveTo(14, 17, 15, 5);
+  ctx.quadraticCurveTo(25, 16, 22, 21);
+  ctx.quadraticCurveTo(29, 17, 29, 10);
+  ctx.quadraticCurveTo(35, 25, 28, 29);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#ff9f1c';
+  ctx.beginPath();
+  ctx.moveTo(9, 29);
+  ctx.quadraticCurveTo(13, 23, 12, 18);
+  ctx.quadraticCurveTo(17, 21, 18, 13);
+  ctx.quadraticCurveTo(24, 21, 23, 25);
+  ctx.quadraticCurveTo(22, 28, 25, 29);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#ffe66d';
+  ctx.beginPath();
+  ctx.moveTo(15, 29);
+  ctx.quadraticCurveTo(18, 24, 17, 21);
+  ctx.quadraticCurveTo(22, 25, 20, 29);
+  ctx.closePath();
+  ctx.fill();
+}
+
 function drawSpring(ctx: Ctx): void {
   ctx.clearRect(0, 0, 32, 32);
   // base
@@ -212,6 +251,42 @@ function drawCoin(ctx: Ctx): void {
   ctx.stroke();
   ctx.fillStyle = '#b8790a';
   ctx.fillRect(11, 7, 2, 10);
+}
+
+function drawGem(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 24, 24);
+  ctx.beginPath();
+  ctx.moveTo(12, 1);
+  ctx.lineTo(21, 7);
+  ctx.lineTo(18, 19);
+  ctx.lineTo(12, 23);
+  ctx.lineTo(6, 19);
+  ctx.lineTo(3, 7);
+  ctx.closePath();
+  ctx.fillStyle = '#168b9b';
+  ctx.fill();
+  ctx.strokeStyle = '#d8ffff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(12, 3);
+  ctx.lineTo(18, 8);
+  ctx.lineTo(12, 20);
+  ctx.lineTo(6, 8);
+  ctx.closePath();
+  ctx.fillStyle = '#55e6d1';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(12, 3);
+  ctx.lineTo(12, 20);
+  ctx.lineTo(18, 8);
+  ctx.closePath();
+  ctx.fillStyle = '#a1fff1';
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(8, 6, 3, 2);
 }
 
 function drawKey(ctx: Ctx): void {
@@ -512,9 +587,11 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.tileGrass, 32, 32, drawGrassTop);
   makeCanvas(scene, TEX.tileOneway, 32, 32, drawOneway);
   makeCanvas(scene, TEX.spike, 32, 32, drawSpike);
+  makeCanvas(scene, TEX.fire, 32, 32, drawFire);
   makeCanvas(scene, TEX.spring, 32, 32, drawSpring);
   makeCanvas(scene, TEX.platform, 96, 24, drawPlatform);
   makeCanvas(scene, TEX.coin, 24, 24, drawCoin);
+  makeCanvas(scene, TEX.gem, 24, 24, drawGem);
   makeCanvas(scene, TEX.key, 24, 24, drawKey);
   makeCanvas(scene, TEX.gate, 32, 64, drawGate);
   makeCanvas(scene, TEX.checkpoint, 32, 48, drawCheckpoint);

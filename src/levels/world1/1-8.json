@@ -32,8 +32,8 @@
   ],
   "objects": [
     { "type": "npc.wren", "x": 5, "y": 12, "name": "Wren" },
-    { "type": "coin", "x": 9, "y": 12 },
-    { "type": "coin", "x": 10, "y": 12 },
+    { "type": "gem", "x": 9, "y": 12 },
+    { "type": "gem", "x": 10, "y": 12 },
     { "type": "gem", "x": 15, "y": 7 },
     { "type": "gem", "x": 16, "y": 7 },
     { "type": "enemy.walker", "x": 24, "y": 14 },

@@ -27,9 +27,9 @@ import type { LevelDef, RunResult } from '@/types';
 import { isMuted, playSfx, toggleMute } from '@/core/sfx';
 import { changeMusicVolume, playMusic, setMusicIntensity, trackBaseIntensity } from '@/core/music';
 
-/** Chain coins and stomps within this window to build a score multiplier. */
+/** Chain gems and stomps within this window to build a score multiplier. */
 const COMBO_WINDOW_MS = 2200;
-/** Combo points needed per multiplier step (coin = 1, stomp = 2). */
+/** Combo points needed per multiplier step (gem = 1, stomp = 2). */
 const COMBO_STEP = 4;
 const COMBO_MAX = 5;
 
@@ -102,7 +102,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.world.gravity.y = TUNING.gravity;
 
     const theme = resolveTheme(def.theme);
-    createBackground(this, theme, (def.map[0]?.length ?? 0) * GAME.TILE_SIZE);
+    createBackground(this, theme);
 
     this.groups = {
       coins: this.physics.add.group({ allowGravity: false }),
@@ -154,8 +154,8 @@ export class GameScene extends Phaser.Scene {
     this.bindKeys();
     this.sound.mute = isMuted();
 
-    // Each biome has its own track; intensity follows what's happening on screen.
-    playMusic(def.theme ?? 'meadow');
+    // Keep the original playful menu tune consistent across every scene.
+    playMusic('menu');
     this.updateMusicIntensity();
     this.time.addEvent({ delay: 300, loop: true, callback: () => this.updateMusicIntensity() });
     bus.emit('combo:changed', { count: 0, multiplier: 1, windowMs: COMBO_WINDOW_MS });
@@ -540,7 +540,7 @@ export class GameScene extends Phaser.Scene {
   /** Music gets busier near enemies, during combos, on the last life and near the goal. */
   private updateMusicIntensity(): void {
     if (!this.player || this.finished) return;
-    let value = trackBaseIntensity(this.levelDef.theme ?? 'meadow');
+    let value = trackBaseIntensity('menu');
 
     let nearby = 0;
     for (const child of this.groups.enemies.getChildren()) {

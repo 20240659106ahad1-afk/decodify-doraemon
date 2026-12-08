@@ -32,17 +32,17 @@
   ],
   "objects": [
     {
-      "type": "coin",
+      "type": "gem",
       "x": 19,
       "y": 7
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 20,
       "y": 7
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 21,
       "y": 7
     },

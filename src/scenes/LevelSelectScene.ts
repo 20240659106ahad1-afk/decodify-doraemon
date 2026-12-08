@@ -67,7 +67,7 @@ export class LevelSelectScene extends Phaser.Scene {
 
   create(): void {
     const theme = resolveTheme('meadow');
-    createBackground(this, theme, GAME.WIDTH);
+    createBackground(this, theme);
     playMusic('menu');
 
     this.add
@@ -198,7 +198,7 @@ export class LevelSelectScene extends Phaser.Scene {
         0,
         8,
         best
-          ? `best ${best.coins}c · ${best.score}pt${
+          ? `best ${best.coins}g · ${best.score}pt${
               best.timeMs === undefined ? '' : ` · ${formatDuration(best.timeMs)}`
             }`
           : 'not played yet',

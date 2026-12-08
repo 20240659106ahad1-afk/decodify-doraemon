@@ -10,6 +10,7 @@ import { KeyItem } from '@/entities/KeyItem';
 import { LockedGate } from '@/entities/LockedGate';
 import { Checkpoint } from '@/entities/Checkpoint';
 import { SecretWall } from '@/entities/SecretWall';
+import { Fire } from '@/entities/Fire';
 
 /**
  * ┌──────────────────────────────────────────────────────────────────┐
@@ -17,7 +18,7 @@ import { SecretWall } from '@/entities/SecretWall';
  * └──────────────────────────────────────────────────────────────────┘
  *
  * Every object in a level JSON is created by a factory registered below.
- * `"type": "coin"` in JSON -> the coin factory -> `new Coin(...)`.
+ * `"type": "gem"` in JSON -> the gem factory -> `new Gem(...)`.
  *
  * The built-ins are registered first. Add your own in the PARTICIPANT ZONE.
  *
@@ -34,6 +35,8 @@ registerEntity('enemy.walker', (scene, spec) => new Walker(scene, spec.x, spec.y
 registerEntity('enemy.bouncer', (scene, spec) => new Bouncer(scene, spec.x, spec.y));
 
 registerEntity('gem', (scene, spec) => new Gem(scene, spec.x, spec.y));
+
+registerEntity('fire', (scene, spec) => new Fire(scene, spec.x, spec.y));
 
 registerEntity('key', (scene, spec) => new KeyItem(scene, spec.x, spec.y));
 

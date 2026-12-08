@@ -1,5 +1,6 @@
 import { Player } from '@/entities/Player';
 import { TUNING } from '@/config/physics';
+import { TEX } from '@/core/textures';
 import { playSfx } from '@/core/sfx';
 import type { GameScene } from '@/scenes/GameScene';
 
@@ -35,7 +36,7 @@ export interface PlayerSpec {
 
 export const PLAYER_SPEC: PlayerSpec = {
   // TODO(workshop): change this to your own spritesheet key (challenge 4).
-  texture: 'hero',
+  texture: TEX.doraemon,
   body: { width: 16, height: 24, offsetX: 8, offsetY: 5 },
   anims: {
     idle: [0],

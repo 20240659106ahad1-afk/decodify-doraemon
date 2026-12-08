@@ -8,7 +8,7 @@ import { bus } from '@/core/EventBus';
  */
 class GameState {
   lives = 3;
-  /** Coins collected across the whole run (shown in the HUD). */
+  /** Gems collected across the whole run (shown in the HUD). */
   coins = 0;
   keys = 0;
   score = 0;
@@ -16,7 +16,7 @@ class GameState {
   runElapsedMs = 0;
   levelElapsedMs = 0;
   levelFailures = 0;
-  /** Coins collected in the current level (saved as the level best). */
+  /** Gems collected in the current level (saved as the level best). */
   levelCoins = 0;
   currentLevelId = '';
   private adaptiveHintClaimed = false;

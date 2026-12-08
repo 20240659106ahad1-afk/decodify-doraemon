@@ -32,9 +32,9 @@
   ],
   "objects": [
     { "type": "npc.tinker", "x": 8, "y": 14, "name": "Tinker" },
-    { "type": "coin", "x": 10, "y": 13 },
-    { "type": "coin", "x": 11, "y": 13 },
-    { "type": "coin", "x": 12, "y": 13 },
+    { "type": "gem", "x": 10, "y": 13 },
+    { "type": "gem", "x": 11, "y": 13 },
+    { "type": "gem", "x": 12, "y": 13 },
     { "type": "gem", "x": 21, "y": 8 },
     { "type": "gem", "x": 22, "y": 8 },
     { "type": "enemy.walker", "x": 18, "y": 14 },

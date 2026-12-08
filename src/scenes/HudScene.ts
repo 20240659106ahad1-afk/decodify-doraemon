@@ -41,7 +41,7 @@ export class HudScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(DEPTH.hud - 1);
 
-    this.add.image(30, 27, TEX.coin).setScrollFactor(0).setDepth(DEPTH.hud);
+    this.add.image(30, 27, TEX.gem).setScrollFactor(0).setDepth(DEPTH.hud);
 
     this.coinsText = this.add
       .text(48, 27, '', { fontFamily: GAME.FONT, fontSize: '18px', color: '#ffe9a8' })

@@ -1,11 +1,11 @@
 # Assets and art
 
-The starter ships with **zero external asset files**. Every texture is drawn at
-boot with the Canvas 2D API in `src/core/textures.ts`. That means:
+Most textures are drawn at boot with the Canvas 2D API in
+`src/core/textures.ts`. The playable Doraemon and enemy Gian use the authorized
+character images supplied for this project. That means:
 
 - `npm install` cannot fail on a missing image;
-- there are no licenses to audit;
-- the whole game is one `git clone` with no downloads;
+- the character sheets ship in `public/assets/`;
 - recolouring the game is a code edit, not a Photoshop session.
 
 It also means the art is deliberately simple. It is a placeholder with
@@ -28,14 +28,24 @@ All keys live in `TEX` in `src/core/textures.ts`.
 | `tile-dirt`   | 32×32  | Solid tiles with more solid tiles above   |
 | `tile-oneway` | 32×32  | One-way platforms                         |
 | `spike`       | 32×32  | Hazard tiles                              |
+| `fire`        | 32×32  | Flame hazard                              |
 | `spring`      | 32×32  | Bounce pads                               |
 | `platform`    | 96×24  | Moving platforms (3 tiles wide)           |
 | `coin`        | 24×24  | Collectible                               |
+| `gem`         | 24×24  | Collectible                               |
 | `goal`        | 32×96  | Level exit, bottom-anchored               |
 | `npc`         | 32×32  | Friendly NPC                              |
-| `walker`      | 64×32  | Enemy strip: 2 frames of 32×32            |
+| `walker`      | 64×32  | Generated enemy strip                     |
 | `hero`        | 256×32 | Player strip: 8 frames of 32×32           |
 | `particle`    | 8×8    | Burst particles                           |
+
+## Supplied character sheets
+
+| Key         | Size   | Used for                                  |
+| ----------- | ------ | ----------------------------------------- |
+| `doraemon`  | 256×32 | Playable hero strip: 8 frames of 32×32    |
+| `gian`      | 64×32  | Enemy strip: 2 frames of 32×32            |
+| `doraemon-background` | 960×540 | Landscape background used in every scene |
 
 ### The hero frame contract
 

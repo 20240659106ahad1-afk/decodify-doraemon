@@ -5,7 +5,7 @@ import { resolveTheme } from '@/config/theme';
 import { registerAnimations } from '@/core/animations';
 import { createBackground } from '@/core/background';
 import { playMusic } from '@/core/music';
-import { createGameTextures } from '@/core/textures';
+import { createGameTextures, TEX } from '@/core/textures';
 import { PLAYER_SPEC } from '@/content/player';
 import { save } from '@/systems/SaveManager';
 
@@ -40,6 +40,16 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
+    this.load.spritesheet(TEX.doraemon, 'assets/doraemon.png', {
+      frameWidth: 32,
+      frameHeight: 32,
+    });
+    this.load.spritesheet(TEX.gian, 'assets/gian.png', {
+      frameWidth: 32,
+      frameHeight: 32,
+    });
+    this.load.image(TEX.background, 'assets/doraemon-background.png');
+
     // Ready-made examples live in public/assets/demo-*.png. Uncomment to try
     // them before drawing your own (see docs/CHARACTERS.md).
     // this.load.spritesheet('demo-hero', 'assets/demo-hero.png', {
@@ -83,7 +93,7 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     const theme = resolveTheme('meadow');
-    createBackground(this, theme, GAME.WIDTH);
+    createBackground(this, theme);
     playMusic('menu');
 
     const centerX = GAME.WIDTH / 2;

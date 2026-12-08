@@ -51,7 +51,7 @@ export class ResultScene extends Phaser.Scene {
 
     const lines = complete
       ? [
-          `Coins collected   ${data.coins}`,
+          `Gems collected    ${data.coins}`,
           `Score             ${data.score}`,
           `Jumps made        ${data.jumps}`,
           `Run time          ${formatDuration(data.runTimeMs)}`,
@@ -59,7 +59,7 @@ export class ResultScene extends Phaser.Scene {
           `Lives remaining   ${data.lives}`,
         ]
       : [
-          `Coins collected   ${data.coins}`,
+          `Gems collected    ${data.coins}`,
           `Score             ${data.score}`,
           `Jumps made        ${data.jumps}`,
           `Run time          ${formatDuration(data.runTimeMs)}`,
@@ -82,7 +82,7 @@ export class ResultScene extends Phaser.Scene {
         .text(
           GAME.WIDTH / 2,
           340,
-          `best   ${best.coins} coins  ·  ${best.score} pts${
+          `best   ${best.coins} gems  ·  ${best.score} pts${
             best.timeMs === undefined ? '' : `  ·  ${formatDuration(best.timeMs)}`
           }`,
           {

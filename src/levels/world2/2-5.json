@@ -31,7 +31,7 @@
     { "type": "key", "x": 19, "y": 15 },
     { "type": "gate", "x": 26, "y": 14 },
     { "type": "npc.keeper", "x": 32, "y": 15, "name": "Rootkeeper", "lines": ["A key is a promise, not a shortcut.", "Use it only when the way is truly blocked."] },
-    { "type": "coin", "x": 37, "y": 15 },
+    { "type": "gem", "x": 37, "y": 15 },
     { "type": "goal", "x": 44, "y": 15 }
   ]
 }

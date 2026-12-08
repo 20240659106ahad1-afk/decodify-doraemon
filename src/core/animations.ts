@@ -19,8 +19,8 @@ export function registerAnimations(scene: Phaser.Scene, spec: PlayerSpec): void 
     scene,
     'walker-walk',
     [
-      { key: TEX.walker, frame: 0 },
-      { key: TEX.walker, frame: 1 },
+      { key: TEX.gian, frame: 0 },
+      { key: TEX.gian, frame: 1 },
     ],
     6,
     -1,

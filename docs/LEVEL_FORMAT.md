@@ -3,7 +3,7 @@
 A level is one JSON file in `src/levels/world1/`. It has two halves:
 
 1. a rectangular ASCII **map**, one character per tile;
-2. a list of **objects** (coins, enemies, NPCs, the goal, …) placed by tile
+2. a list of **objects** (gems, enemies, NPCs, the goal, …) placed by tile
    coordinate.
 
 The engine turns the map into merged collision bodies and hands each object to
@@ -46,7 +46,7 @@ Start by copying `src/levels/world1/_template.json`.
   ],
   "objects": [
     { "type": "goal", "x": 40, "y": 10 },
-    { "type": "coin", "x": 8, "y": 10 },
+    { "type": "gem", "x": 8, "y": 10 },
     { "type": "enemy.walker", "x": 20, "y": 10 }
   ],
   "hint": "Optional one-line tip shown when the level starts."
@@ -122,7 +122,7 @@ Each object has a `type` (a string looked up in the entity registry) and tile
 coordinates `x`, `y`.
 
 ```json
-{ "type": "coin", "x": 12, "y": 9 }
+{ "type": "gem", "x": 12, "y": 9 }
 ```
 
 The loader converts the tile coordinate to the centre of that tile in pixels
@@ -133,7 +133,9 @@ passed through untouched — that is how each type gets its own options.
 
 | Type              | Extra fields        | Behaviour                                            |
 | ----------------- | ------------------- | ---------------------------------------------------- |
-| `coin`            | —                   | Collectible worth 10 points. Bobs.                   |
+| `gem`             | —                   | Collectible worth 50 points total. Adds to the gem count. |
+| `coin`            | —                   | Legacy collectible type, still supported.            |
+| `fire`            | —                   | Pulsing flame hazard; touching it costs a life.       |
 | `goal`            | —                   | Level exit. **Every level needs exactly one.**       |
 | `enemy.walker`    | —                   | Patrols, turns at walls and ledges. Stomp to defeat. |
 | `npc.keeper`      | `name`, `lines[]`   | Friendly NPC. Bumps into them to read dialogue.      |

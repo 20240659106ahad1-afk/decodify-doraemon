@@ -4,11 +4,11 @@ import type { ThemeName } from '@/types';
 /**
  * Adaptive background music, synthesised live with Web Audio. No files needed.
  *
- * Every biome has its own track (key, scale, tempo, instruments, drums). Each
- * track is split into layers — pad, bass, lead, harmony, hats, drums — and a
- * single `intensity` value (0..1) decides which layers are audible. GameScene
- * raises intensity when enemies are near, when a combo is running, when the
- * player is on their last life and as they approach the goal.
+ * The library includes menu and biome tracks. Every track has its own key,
+ * scale, tempo, instruments and drums, split into pad, bass, lead, harmony,
+ * hats and drums layers. GameScene uses the shared menu track and raises its
+ * intensity when enemies are near, when a combo is running, when the player is
+ * on their last life and as they approach the goal.
  *
  *   playMusic('lava');        // crossfades to the lava track
  *   setMusicIntensity(0.8);   // drums and harmony fade in, tempo nudges up

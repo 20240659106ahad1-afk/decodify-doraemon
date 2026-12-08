@@ -13,7 +13,7 @@
     "^": "spike",
     "S": "spring"
   },
-  "hint": "Move with A / D or the arrow keys. Jump with Space. Land on enemies to stomp them.",
+  "hint": "Collect the gems, but jump over the fire!",
   "map": [
     "................................................................",
     "................................................................",
@@ -35,47 +35,47 @@
   ],
   "objects": [
     {
-      "type": "coin",
+      "type": "gem",
       "x": 4,
       "y": 14
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 6,
       "y": 14
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 8,
       "y": 14
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 20,
       "y": 14
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 21,
       "y": 14
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 22,
       "y": 14
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 23,
       "y": 14
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 26,
       "y": 11
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 27,
       "y": 11
     },
@@ -85,54 +85,59 @@
       "y": 11
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 29,
       "y": 11
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 30,
       "y": 11
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 40,
       "y": 14
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 41,
       "y": 14
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 42,
       "y": 14
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 43,
       "y": 14
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 49,
       "y": 11
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 50,
       "y": 11
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 51,
       "y": 11
     },
     {
-      "type": "coin",
+      "type": "gem",
       "x": 52,
       "y": 11
+    },
+    {
+      "type": "fire",
+      "x": 36,
+      "y": 14
     },
     {
       "type": "enemy.walker",

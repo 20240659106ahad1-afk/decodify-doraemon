@@ -47,7 +47,7 @@ time; use `↑`/`↓` or click the arrows to switch worlds.
 
 - **Double jump:** press Jump once from the ground and once more in the air.
 - **Bouncer:** a 150-point hopping enemy that reverses at walls.
-- **Gem:** increments the coin counter once and awards 50 score total.
+- **Gems:** collectible gems increment the gem counter and award 50 score total.
 - **Run statistics:** score stays visible in the HUD; successful ground and double jumps are counted there and on the result screen.
 - **Speedrun timer:** the HUD shows elapsed run time; results and level cards show personal-best level times.
 - **Adaptive hints:** after repeated failures, an authored fallback hint appears immediately; an optional AI hint may replace it when an endpoint is configured.
@@ -63,10 +63,9 @@ time; use `↑`/`↓` or click the arrows to switch worlds.
 
 ### Dynamic update: adaptive music, combos and weather
 
-- **Adaptive soundtrack (`src/core/music.ts`):** eight procedurally synthesised
-  tracks — one for the menus and one per biome (meadow, cave, dusk, night,
-  crystal, lava, frost), each with its own key, scale, tempo, lead instrument
-  and drum groove. Tracks crossfade when you change level.
+- **Adaptive soundtrack (`src/core/music.ts`):** one original, procedurally
+  synthesised playful theme plays across menus and every level; the music
+  layers respond to gameplay intensity.
 - **Music reacts to play:** pad, bass, lead, hats, drums and harmony layers fade
   in and out with an `intensity` value. It rises when enemies are near, while a
   combo is running, on your last life and as you approach the goal; the tempo
@@ -74,24 +73,25 @@ time; use `↑`/`↓` or click the arrows to switch worlds.
 - **Pause muffling:** the music drops behind a low-pass filter while paused.
 - **Music volume:** `-` / `=` during play or the − / + controls on the pause
   menu. Saved locally, separate from the `M` mute toggle.
-- **Combo multiplier:** chain coins (1 point) and stomps (2 points) within 2.2 s.
+- **Combo multiplier:** chain gems (1 point) and stomps (2 points) within 2.2 s.
   Every 4 points raises the multiplier, up to ×5, applied as bonus score. A HUD
   meter shows the chain and drains as the window runs out; getting hurt resets it.
 - **Floating score popups** on every pickup and stomp.
-- **Living backgrounds:** per-biome weather (pollen, cave dust, dusk embers,
-  fireflies, crystal sparkles, rising lava embers, snowfall), twinkling stars,
-  drifting clouds and a pulsing sun/moon. Disabled under reduced-motion.
+- **Living backgrounds:** per-biome weather particles (pollen, cave dust, dusk
+  embers, fireflies, crystal sparkles, rising lava embers, snowfall) overlay
+  the shared supplied background art. Disabled under reduced-motion.
 
 ### Asset and AI notes
 
-- Sprites, tiles, particles, and background art are generated locally by
-  `src/core/textures.ts` and `src/core/background.ts`; no third-party art was used.
+- Tiles, particles, and most sprites are generated locally by
+  `src/core/textures.ts`. The background artwork and playable Doraemon/enemy
+  Gian use the authorized images supplied for this project.
 - No API keys or AI endpoint are required. Adaptive hints fall back to the
   authored level hint, so offline gameplay remains complete.
 
 Decodify is a 2D Phaser 3 + TypeScript platformer starter kit for the **Decode December: Online Preliminary Hackathon** (5 hours, top 50 teams qualify for the Onsite Final).
 
-The starter baseline includes three lives, coins, stompable enemies, springs,
+The starter baseline includes three lives, gems, stompable enemies, springs,
 moving platforms, NPCs with dialogue, a level validator, and a live physics
 tuning panel. This build extends that foundation with eighteen levels. Every
 feature is either JSON data or a small module you can extend.

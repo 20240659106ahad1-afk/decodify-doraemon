@@ -189,7 +189,7 @@ Rules:
 - '.' is empty. Every other map character must be in "legend".
 - playerStart is a tile coordinate on an empty tile.
 - Include exactly one "goal" object, on solid ground, reachable from playerStart.
-- 5-10 "coin" objects. 1-3 "enemy.walker" objects on solid ground.
+- 5-10 "gem" objects. 1-3 "enemy.walker" objects on solid ground.
 - Coordinates are in tiles (column, row), not pixels.
 - No prose. No markdown.`;
 

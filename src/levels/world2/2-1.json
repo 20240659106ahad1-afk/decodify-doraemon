@@ -28,7 +28,7 @@
   "objects": [
     { "type": "npc.keeper", "x": 5, "y": 15, "name": "Luma", "lines": ["The old road wakes for a brass key.", "The gate is just ahead."] },
     { "type": "checkpoint", "x": 9, "y": 15 },
-    { "type": "coin", "x": 13, "y": 15 },
+    { "type": "gem", "x": 13, "y": 15 },
     { "type": "key", "x": 19, "y": 15 },
     { "type": "gate", "x": 26, "y": 14 },
     { "type": "gem", "x": 34, "y": 15 },
